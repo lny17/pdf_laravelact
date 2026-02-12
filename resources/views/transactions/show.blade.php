@@ -10,6 +10,12 @@
                         Edit
                     </a>
                 @endif
+                <form action="{{ route('transactions.sendEmail', $transaction) }}" method="POST" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mr-2">
+                        Send Email
+                    </button>
+                </form>
                 <a href="{{ route('transactions.index') }}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                     Back to List
                 </a>
@@ -29,7 +35,7 @@
                 <div class="p-6 text-gray-900 dark:text-gray-100">
                     <div class="flex justify-between items-start mb-6">
                         <h3 class="text-lg font-semibold">Transaction Information</h3>
-                        <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
+                        <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full
                             {{ $transaction->type === 'disbursement' ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800' }}">
                             {{ ucfirst($transaction->type) }}
                         </span>

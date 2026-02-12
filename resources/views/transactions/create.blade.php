@@ -1,131 +1,92 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Create New Transaction') }}
-        </h2>
-    </x-slot>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Receipt</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f4f4;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f4f4f4;">
+        <tr>
+            <td style="padding: 20px 0;">
+                <table role="presentation" style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: bold;">Transaction Receipt</h1>
+                            <p style="margin: 10px 0 0 0; color: #ffffff; font-size: 14px; opacity: 0.9;">{{ $transaction->transaction_date->format('F d, Y') }}</p>
+                        </td>
+                    </tr>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <form action="{{ route('transactions.store') }}" method="POST">
-                        @csrf
+                    <!-- Transaction Details -->
+                    <tr>
+                        <td style="padding: 30px;">
+                            <h2 style="margin: 0 0 20px 0; color: #333333; font-size: 18px; font-weight: bold; border-bottom: 2px solid #667eea; padding-bottom: 10px;">Transaction Details</h2>
 
-                        <div class="mb-4">
-                            <label for="account_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Account</label>
-                            <select name="account_id" id="account_id" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                <option value="">Select an account</option>
-                                @foreach($accounts as $account)
-                                    <option value="{{ $account->id }}" {{ old('account_id', request('account_id')) == $account->id ? 'selected' : '' }}>
-                                        {{ $account->account_number }} - {{ $account->customer->name }} (Balance: ₱{{ number_format($account->balance, 2) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('account_id')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Transaction Number:</strong> {{ $transaction->transaction_number }}
+                            </p>
 
-                        <div class="mb-4">
-                            <label for="transaction_number" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Transaction Number</label>
-                            <input type="text" name="transaction_number" id="transaction_number" value="{{ old('transaction_number', 'TXN-' . str_pad(rand(1, 9999999999), 10, '0', STR_PAD_LEFT)) }}" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            @error('transaction_number')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Type:</strong> {{ ucfirst($transaction->type) }}
+                            </p>
 
-                        <div class="mb-4">
-                            <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Transaction Type</label>
-                            <select name="type" id="type" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                <option value="">Select type</option>
-                                <option value="disbursement" {{ old('type') == 'disbursement' ? 'selected' : '' }}>Disbursement (Money Given)</option>
-                                <option value="payment" {{ old('type') == 'payment' ? 'selected' : '' }}>Payment (Money Received)</option>
-                            </select>
-                            @error('type')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Amount:</strong> ₱{{ number_format($transaction->amount, 2) }}
+                            </p>
 
-                        <div class="mb-4">
-                            <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Amount</label>
-                            <input type="number" name="amount" id="amount" step="0.01" value="{{ old('amount') }}" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            @error('amount')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Balance After:</strong> ₱{{ number_format($transaction->balance_after, 2) }}
+                            </p>
 
-                        <div class="mb-4">
-                            <label for="transaction_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Transaction Date</label>
-                            <input type="date" name="transaction_date" id="transaction_date" value="{{ old('transaction_date', date('Y-m-d')) }}" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            @error('transaction_date')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            @if($transaction->payment_method)
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Payment Method:</strong> {{ ucfirst($transaction->payment_method) }}
+                            </p>
+                            @endif
 
-                        <div id="payment-fields" style="display: none;">
-                            <div class="mb-4">
-                                <label for="payment_method" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Payment Method</label>
-                                <select name="payment_method" id="payment_method"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                    <option value="">Select method</option>
-                                    <option value="cash" {{ old('payment_method') == 'cash' ? 'selected' : '' }}>Cash</option>
-                                    <option value="check" {{ old('payment_method') == 'check' ? 'selected' : '' }}>Check</option>
-                                    <option value="bank transfer" {{ old('payment_method') == 'bank transfer' ? 'selected' : '' }}>Bank Transfer</option>
-                                    <option value="online" {{ old('payment_method') == 'online' ? 'selected' : '' }}>Online Payment</option>
-                                </select>
-                                @error('payment_method')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            @if($transaction->reference_number)
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Reference Number:</strong> {{ $transaction->reference_number }}
+                            </p>
+                            @endif
 
-                            <div class="mb-4">
-                                <label for="reference_number" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Reference Number</label>
-                                <input type="text" name="reference_number" id="reference_number" value="{{ old('reference_number') }}"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                @error('reference_number')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
+                            @if($transaction->notes)
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Notes:</strong> {{ $transaction->notes }}
+                            </p>
+                            @endif
 
-                        <div class="mb-4">
-                            <label for="notes" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Notes</label>
-                            <textarea name="notes" id="notes" rows="3"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">{{ old('notes') }}</textarea>
-                            @error('notes')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                            <h2 style="margin: 25px 0 20px 0; color: #333333; font-size: 18px; font-weight: bold; border-bottom: 2px solid #667eea; padding-bottom: 10px;">Account Information</h2>
 
-                        <div class="flex items-center justify-end mt-6">
-                            <a href="{{ route('transactions.index') }}" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2">
-                                Cancel
-                            </a>
-                            <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                                Create Transaction
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Account Number:</strong> {{ $transaction->account->account_number }}
+                            </p>
 
-    <script>
-        document.getElementById('type').addEventListener('change', function() {
-            const paymentFields = document.getElementById('payment-fields');
-            paymentFields.style.display = this.value === 'payment' ? 'block' : 'none';
-        });
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Customer Name:</strong> {{ $transaction->account->customer->name }}
+                            </p>
 
-        // Check on page load
-        if (document.getElementById('type').value === 'payment') {
-            document.getElementById('payment-fields').style.display = 'block';
-        }
-    </script>
-</x-app-layout>
+                            <p style="margin: 10px 0; color: #555555; font-size: 14px; line-height: 1.6;">
+                                <strong style="color: #333333;">Current Account Status:</strong> {{ ucfirst($transaction->account->status) }}
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #f9f9f9; padding: 20px 30px; text-align: center; border-radius: 0 0 8px 8px;">
+                            <p style="margin: 0; color: #999999; font-size: 12px; line-height: 1.6;">
+                                This is an automated email. Please do not reply to this message.
+                            </p>
+                            <p style="margin: 10px 0 0 0; color: #999999; font-size: 12px; line-height: 1.6;">
+                                © 2026 Email Demo System. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

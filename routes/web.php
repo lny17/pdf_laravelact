@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
 
     // Transaction routes
     Route::resource('transactions', TransactionController::class);
+    Route::post('/transactions/{transaction}/send-email', [TransactionController::class, 'sendEmail'])->name('transactions.sendEmail');
 
     // SOA routes
     Route::get('/soa', [ManagementController::class, 'soaGeneration'])->name('soa.index');

@@ -7,6 +7,8 @@ use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TransactionCreatedMail;
 
 class TransactionController extends Controller
 {
@@ -44,20 +46,22 @@ class TransactionController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $transaction = null; // Declare the variable outside the transaction
+
+        DB::transaction(function () use ($validated, &$transaction) { // Pass by reference
             $account = Account::findOrFail($validated['account_id']);
-            
+
             // Calculate new balance based on transaction type
             if ($validated['type'] === 'disbursement') {
-                // For disbursement, this adds to what customer owes (shouldn't normally happen after account creation)
+                // For disbursement, this adds to what customer owes
                 $newBalance = $account->balance + $validated['amount'];
             } else {
                 // For payment, this reduces what customer owes
                 $newBalance = $account->balance - $validated['amount'];
             }
 
-            // Create the transaction
-            Transaction::create([
+            // Create the transaction and assign to $transaction variable
+            $transaction = Transaction::create([
                 'account_id' => $validated['account_id'],
                 'transaction_number' => $validated['transaction_number'],
                 'type' => $validated['type'],
@@ -72,17 +76,22 @@ class TransactionController extends Controller
 
             // Update account balance
             $account->balance = $newBalance;
-            
+
             // Update account status if fully paid
             if ($newBalance <= 0) {
                 $account->status = 'paid';
             }
-            
+
             $account->save();
         });
 
+        // Queue email notification to customer AFTER the transaction is committed
+        if ($transaction && $transaction->account->customer) {
+            Mail::to($transaction->account->customer->email)->queue(new TransactionCreatedMail($transaction));
+        }
+
         return redirect()->route('transactions.index')
-            ->with('success', 'Transaction created successfully.');
+            ->with('success', 'Transaction created successfully. Email queued for delivery.');
     }
 
     /**
@@ -121,27 +130,46 @@ class TransactionController extends Controller
     }
 
     /**
+     * Send transaction email to customer via queue.
+     */
+    public function sendEmail(Transaction $transaction)
+    {
+        try {
+            $customer = $transaction->account->customer;
+
+            // Queue email to be sent asynchronously
+            Mail::to($customer->email)->queue(new TransactionCreatedMail($transaction));
+
+            return redirect()->route('transactions.show', $transaction)
+                ->with('success', 'Email queued successfully. It will be sent via queue worker.');
+        } catch (\Exception $e) {
+            return redirect()->route('transactions.show', $transaction)
+                ->with('error', 'Failed to queue email: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Remove the specified transaction from storage.
      */
     public function destroy(Transaction $transaction)
     {
         DB::transaction(function () use ($transaction) {
             $account = $transaction->account;
-            
+
             // Reverse the transaction effect on account balance
             if ($transaction->type === 'disbursement') {
                 $account->balance -= $transaction->amount;
             } else {
                 $account->balance += $transaction->amount;
             }
-            
+
             // Update account status
             if ($account->balance > 0 && $account->status === 'paid') {
                 $account->status = 'active';
             }
-            
+
             $account->save();
-            
+
             // Delete the transaction
             $transaction->delete();
         });
