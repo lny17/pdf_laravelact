@@ -1,20 +1,21 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ManagementController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReportController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     return view('welcome');
-});
-
-Route::get('/test', function () {
-    return view('emails.soa', [
-        'account' => \App\Models\Account::first()
-    ]);
 });
 
 Route::get('/dashboard', function () {
@@ -35,24 +36,36 @@ Route::get('/dashboard', function () {
     ));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+/* ----------------------------------------------------
+| AUTHENTICATED ROUTES
+----------------------------------------------------- */
 Route::middleware('auth')->group(function () {
+
+    /* Profile */
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Customer routes
+    /* Customers */
     Route::resource('customers', CustomerController::class);
 
-    // Account routes
+    /* Accounts */
     Route::resource('accounts', AccountController::class);
 
-    // Transaction routes
+    /* Transactions */
     Route::resource('transactions', TransactionController::class);
-    Route::post('/transactions/{transaction}/send-email', [TransactionController::class, 'sendEmail'])->name('transactions.sendEmail');
+    Route::post('/transactions/{transaction}/send-email', [TransactionController::class, 'sendEmail'])
+        ->name('transactions.sendEmail');
 
-    // SOA routes
+    /* SOA */
     Route::get('/soa', [ManagementController::class, 'soaGeneration'])->name('soa.index');
     Route::get('/soa/generate-all', [ManagementController::class, 'generateAllSOAs'])->name('soa.generateAll');
+
+    /* Reports */
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
+    Route::post('/reports/download-pdf', [ReportController::class, 'downloadPdf'])->name('reports.downloadPdf');
 });
 
+/* Auth scaffolding */
 require __DIR__.'/auth.php';
